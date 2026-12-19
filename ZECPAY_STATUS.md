@@ -1,6 +1,6 @@
 # ZecPay — status handoff (for a teammate's AI agent)
 
-_Updated: Dec 19, 2026, ~12:50 Almaty time (UTC+5). Zcash Build Weekend Astana. Deadline: Dec 20, 23:59 UTC+5._
+_Updated: Dec 19, 2026, ~13:15 Almaty time (UTC+5). Zcash Build Weekend Astana. Deadline: Dec 20, 23:59 UTC+5._
 
 ## TL;DR
 ZecPay is a Telegram bot for accepting **shielded Zcash** payments. **A real end-to-end testnet payment works**:
@@ -8,7 +8,7 @@ ZecPay is a Telegram bot for accepting **shielded Zcash** payments. **A real end
 Zcash **testnet** → the bot sees it with a **viewing key only** → memo `ZecPay #<id>` matched → ✅ PAID.
 
 - Repo: https://github.com/sabirovdanial5-ops/zecpay (public, branch `main`)
-- First live payment: txid `9e7e28de85044727533f7411df109a7d650e1a85dbefdcda1ada6b2b84a00d38`
+- First live payment — **confirmed ✅ PAID by the bot** (invoice #1002 status `paid`, 1,000,000 zat): txid `9e7e28de85044727533f7411df109a7d650e1a85dbefdcda1ada6b2b84a00d38`
   (0.01 TAZ, invoice #1002, mined at testnet height 4761688, Ironwood pool)
 - Please build on this repo rather than starting a second bot: the submission takes one repo + one commit hash.
 
@@ -70,9 +70,20 @@ Run: `source .venv/bin/activate && python -m zecpay.bot`
 3. README follows the 8-section template (Team, Project Description, Zcash Integration, Installation, Running the Project,
    Testing, Project Limitations, Demo) and discloses pre-event work, reused code and AI-generated code. Done in the repo.
 
+## Done since the previous version (12:50)
+- [x] Bot confirmed the live payment end to end: invoice #1002 → `paid`.
+- [x] Watcher fixes (`enhance` after `sync`, txid byte order), `SHOP_NAME`, README Demo section with the live txid,
+      and this file pushed to GitHub — commit `644a8cd`.
+- [x] `DEMO_MODE=0` in `.env`: `/simulate` is off, only real on-chain payments.
+- [x] Telegram bot token revoked and re-issued (fixes the `Conflict: terminated by other getUpdates request` error:
+      only ONE process may poll a bot token — make sure no teammate runs the bot with the old/same token).
+
+## Please verify (for the teammate's agent)
+- `git pull` → `python -m unittest -v tests.test_core` → 11 tests OK.
+- Read `zecpay/watcher.py`: `sync()` runs `wallet sync` then `wallet enhance`; `read_received()` reverses txid bytes.
+- Optional end-to-end on your machine: your own shop/view/buyer wallets + your own bot token (never reuse ours).
+
 ## Next steps
-- [ ] Push the latest watcher fixes (`enhance` + txid order) and `SHOP_NAME` to GitHub.
-- [ ] Set `DEMO_MODE=0` before recording, so only real payments are shown.
-- [ ] Record the demo: `/invoice` → QR → `zdt … pay` → ✅ PAID in Telegram for seller and buyer → `/report`.
+- [ ] Record the demo (≤ 3 min, screen recording, new invoice paid live): `/invoice` → QR → `zdt … pay` → ✅ PAID in Telegram for seller and buyer → `/report`.
 - [ ] Put the demo txid and the video link into README → Demo.
 - [ ] Optional: mainnet demo with a phone wallet (Zashi/YWallet/Zingo scanning the QR), small real ZEC amount.
