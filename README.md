@@ -36,8 +36,9 @@ ZecPay is a Telegram bot that lets anyone accept **shielded Zcash** payments in 
 - **ZIP-321** payment URIs (`zcash:<unified address>?amount=…&memo=<base64url>&message=…`) — `zecpay/zip321.py`
 - **Shielded payments to a Unified Address**, order id carried in the **encrypted memo** (ZIP-302 text memo)
 - **Viewing-key-only watcher**: the server holds only the shop's **UFVK** (unified full viewing key) in a view-only
-  `zcash-devtool` wallet (`init-fvk`), syncs with lightwalletd and reads incoming outputs + memos from the
-  `zcash_client_sqlite` wallet database — `zecpay/watcher.py`
+  `zcash-devtool` wallet (`init-fvk`), runs `sync` (compact blocks) and then `enhance` (fetches the full transactions so the
+  encrypted memos can be decrypted), and reads incoming outputs + memos from the `zcash_client_sqlite` wallet database —
+  `zecpay/watcher.py`. Works with the new Ironwood shielded pool on current testnet.
 - Underpayment detection, duplicate protection (each on-chain output processed once)
 - Selective disclosure via the viewing key for accounting (`/report`)
 
@@ -121,7 +122,12 @@ database migration, plus (base64url memo, amounts in zatoshis), ZIP-302 memo dec
 
 ## Demo
 - Video: [link to the Telegram submission post]
-- Flow shown: `/invoice` → QR → buyer pays from a Zcash wallet → bot detects shielded payment → memo matched → ✅ PAID to both sides.
+- Flow shown: `/invoice` → QR / ZIP-321 link → buyer pays from a Zcash wallet → bot detects the shielded payment with a
+  viewing key → memo matched → ✅ PAID to both sides.
+- Live testnet payment made during the event (Dec 19, 2026): invoice #1002, 0.01 TAZ, memo `ZecPay #1002`, Ironwood pool,
+  mined at testnet height 4761688, txid
+  `9e7e28de85044727533f7411df109a7d650e1a85dbefdcda1ada6b2b84a00d38`.
+- The judged demo runs with `DEMO_MODE=0`: `/simulate` is disabled, only real on-chain payments are shown.
 
 ## What we built before the event / reused / AI use
 - Before the event (Dec 17–18, disclosed per the rules): bot core (invoices, ZIP-321 URIs, QR, memo matching), products/fiat prices/report, unit tests, README draft, demo animation.

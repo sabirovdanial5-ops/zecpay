@@ -63,7 +63,9 @@ def read_received(db_path: str):
                 text = decode_memo(memo)
                 if not text:
                     continue
-                out.append(Received(key=f"{txid}:{pool}:{idx}", txid=(txid or "").lower(),
+                # zcash_client_sqlite stores txids in internal byte order; explorers show them reversed
+                txid = bytes.fromhex(txid)[::-1].hex() if txid else ""
+                out.append(Received(key=f"{txid}:{pool}:{idx}", txid=txid,
                                     value_zat=int(value), memo=text))
             return out
         raise RuntimeError(f"no usable view with value+memo in {db_path}")
@@ -81,6 +83,15 @@ def sync(devtool: str, wallet_dir: str, extra_args: list[str], timeout: int = 24
     if r.returncode != 0:
         log.warning("sync exit %s: %s", r.returncode, (r.stderr or r.stdout)[-400:])
         return False
+    # `sync` scans compact blocks, which carry no memos. `enhance` downloads the full
+    # transactions the wallet is waiting on, so memos ("ZecPay #id") become readable.
+    enh = [devtool, "wallet", "-w", wallet_dir, "enhance", *extra_args]
+    try:
+        e = subprocess.run(enh, capture_output=True, text=True, timeout=timeout)
+        if e.returncode != 0:
+            log.warning("enhance exit %s: %s", e.returncode, (e.stderr or e.stdout)[-400:])
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        log.warning("enhance failed: %s", ex)
     return True
 
 
